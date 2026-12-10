@@ -3,8 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>ENG-LOG PRO | Platinum Hotel & Convention Hall Engineering System</title>
-    <link rel="icon" type="image/jpeg" href="favicon.jpg">
+    <title>ENG-LOG PRO | Platinum Hotel & Convention Hall Balikpapan</title>
+    
+    <!-- Favicon from GitHub Repository -->
+    <link id="dynamicFavicon" rel="icon" type="image/png" href="%E2%80%94Pngtree%E2%80%94measurement%20engineer_3265869.png">
     
     <!-- Google Fonts: Montserrat & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,9 +27,6 @@
 
     <!-- JsBarcode for Auto Barcode Generation -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
-
-    <!-- QRCode.js for Asset QR Tag -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -212,15 +211,15 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="bg-white/95 p-1.5 rounded-2xl shadow-md flex items-center justify-center w-10 h-10 shrink-0 overflow-hidden">
-                        <img src="Logo.png" alt="Hotel Logo" class="object-contain w-full h-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="bg-white/95 p-1.5 rounded-2xl shadow-md flex items-center justify-center w-11 h-11 shrink-0 overflow-hidden">
+                        <img src="logo%20platinum%20hotel%20Balikpapan.png" alt="Platinum Hotel Balikpapan Logo" class="object-contain w-full h-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                         <div class="hidden items-center justify-center text-corp-800 font-display font-extrabold text-lg">
                             <i data-lucide="wrench" class="w-5 h-5"></i>
                         </div>
                     </div>
                     <div class="truncate">
                         <h1 class="font-display font-bold text-sm sm:text-lg tracking-wide leading-tight truncate">ENGINEERING CHECK LOG</h1>
-                        <p class="text-[10px] sm:text-[11px] text-corp-200 font-medium tracking-wider uppercase truncate">Asset Barcode & Preventive Maintenance</p>
+                        <p class="text-[10px] sm:text-[11px] text-corp-200 font-medium tracking-wider uppercase truncate">Platinum Hotel & Convention Hall Balikpapan</p>
                     </div>
                 </div>
 
@@ -426,9 +425,12 @@
             </div>
 
             <div id="printReportArea" class="elegant-card overflow-hidden">
-                <div class="p-4 border-b border-slate-200 hidden print:block">
-                    <h2 class="text-lg font-bold uppercase">Laporan Audit Maintenance Peralatan Hotel</h2>
-                    <p class="text-xs text-slate-600" id="printReportDate"></p>
+                <div class="p-4 border-b border-slate-200 hidden print:block flex items-center justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold uppercase">Laporan Audit Maintenance Peralatan Hotel</h2>
+                        <p class="text-xs text-slate-600" id="printReportDate"></p>
+                    </div>
+                    <img src="logo%20platinum%20hotel%20Balikpapan.png" alt="Logo" class="h-10 object-contain" onerror="this.style.display='none'">
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -718,7 +720,6 @@
             <div class="p-6 flex flex-col items-center bg-slate-100">
                 <p class="text-xs text-slate-500 mb-3 text-center">Barcode berisi kode aset saja, siap print & ditempel pada unit:</p>
                 
-                <!-- CODE-ONLY PRINTABLE BARCODE BOX -->
                 <div id="printLabelArea" class="bg-white border-2 border-slate-900 rounded-2xl px-6 py-4 shadow-md flex flex-col items-center justify-center">
                     <svg id="stickerBarcodeSvg" class="max-h-20"></svg>
                 </div>
