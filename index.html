@@ -28,6 +28,9 @@
     <!-- JsBarcode for Auto Barcode Generation -->
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 
+    <!-- Supabase JS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -68,7 +71,7 @@
         }
 
         .elegant-card {
-            background: rgba(255, 255, 255, 0.94);
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(226, 232, 240, 0.9);
@@ -117,6 +120,20 @@
             border-color: #0284c7;
             box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
             outline: none;
+        }
+
+        .brand-logo-badge {
+            background: #ffffff;
+            border-radius: 0.95rem;
+            padding: 0.28rem 0.5rem;
+            box-shadow: 0 6px 16px -4px rgba(2, 13, 30, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 2.65rem;
+            min-width: 2.65rem;
+            max-width: 8.5rem;
+            overflow: hidden;
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -208,55 +225,75 @@
 
     <!-- ==================== TOP NAVIGATION BAR ==================== -->
     <header class="bg-gradient-to-r from-corp-900 via-corp-800 to-corp-700 text-white shadow-xl sticky top-0 z-40 border-b border-white/10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
+        <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-2">
+                <!-- Brand & Crisp Logo -->
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="bg-white/95 p-1.5 rounded-2xl shadow-md flex items-center justify-center w-11 h-11 shrink-0 overflow-hidden">
-                        <img src="logo%20platinum%20hotel%20Balikpapan.png" alt="Platinum Hotel Balikpapan Logo" class="object-contain w-full h-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="hidden items-center justify-center text-corp-800 font-display font-extrabold text-lg">
-                            <i data-lucide="wrench" class="w-5 h-5"></i>
+                    <div class="brand-logo-badge shrink-0">
+                        <img id="hotelHeaderLogo" src="logo%20platinum%20hotel%20Balikpapan.png" alt="Platinum Hotel & Convention Hall Balikpapan" class="h-full w-auto max-w-full object-contain select-none">
+                        <div id="hotelLogoFallback" class="hidden items-center justify-center text-corp-900 font-display font-extrabold text-xs px-1">
+                            PHB
                         </div>
                     </div>
                     <div class="truncate">
-                        <h1 class="font-display font-bold text-sm sm:text-lg tracking-wide leading-tight truncate">ENGINEERING CHECK LOG</h1>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-display font-bold text-sm sm:text-base lg:text-lg tracking-wide leading-tight truncate">ENGINEERING CHECK LOG</h1>
+                            <span id="dbSyncBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/15 text-corp-100 border border-white/15">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Local
+                            </span>
+                        </div>
                         <p class="text-[10px] sm:text-[11px] text-corp-200 font-medium tracking-wider uppercase truncate">Platinum Hotel & Convention Hall Balikpapan</p>
                     </div>
                 </div>
 
+                <!-- Desktop Navigation Tabs -->
                 <nav class="hidden md:flex items-center space-x-1 bg-slate-950/25 p-1.5 rounded-2xl border border-white/10">
-                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn active flex items-center gap-2 px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all bg-white text-corp-900 shadow-sm">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="tab-btn active flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all bg-white text-corp-900 shadow-sm">
                         <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
                     </button>
-                    <button onclick="switchTab('logs')" id="nav-logs" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all text-corp-100 hover:bg-white/10">
+                    <button onclick="switchTab('wo')" id="nav-wo" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-corp-100 hover:bg-white/10">
+                        <i data-lucide="clipboard-pen-line" class="w-4 h-4"></i> Working Order
+                        <span id="navWoBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-400 text-slate-950">0</span>
+                    </button>
+                    <button onclick="switchTab('logs')" id="nav-logs" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-corp-100 hover:bg-white/10">
                         <i data-lucide="clipboard-list" class="w-4 h-4"></i> Check Log
                     </button>
-                    <button onclick="switchTab('assets')" id="nav-assets" class="tab-btn flex items-center gap-2 px-4 py-2 rounded-xl text-xs lg:text-sm font-semibold transition-all text-corp-100 hover:bg-white/10">
-                        <i data-lucide="barcode" class="w-4 h-4"></i> Master Aset & Barcode
+                    <button onclick="switchTab('assets')" id="nav-assets" class="tab-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all text-corp-100 hover:bg-white/10">
+                        <i data-lucide="barcode" class="w-4 h-4"></i> Aset & Barcode
                     </button>
                 </nav>
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="openScanModal()" title="Scan / Cari Barcode Aset" class="bg-slate-950/35 hover:bg-slate-950/55 text-white border border-white/15 font-semibold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
-                        <i data-lucide="scan-barcode" class="w-4 h-4 text-amber-400"></i>
-                        <span class="hidden lg:inline">Scan / Cari Kode</span>
+                <!-- Quick Action Buttons -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button onclick="openModal('woModal')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                        <span>Buat WO</span>
                     </button>
-                    <button onclick="openModal('logModal')" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow-md flex items-center gap-1.5 transition-transform active:scale-95">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>Catat Log</span>
+                    <button onclick="openScanModal()" title="Scan / Cari Barcode Aset" class="hidden sm:flex bg-slate-950/35 hover:bg-slate-950/55 text-white border border-white/15 font-semibold text-xs px-3 py-2 rounded-xl items-center gap-1.5 transition">
+                        <i data-lucide="scan-barcode" class="w-4 h-4 text-amber-400"></i>
+                        <span class="hidden xl:inline">Scan Kode</span>
+                    </button>
+                    <button onclick="openModal('logModal')" class="bg-white/15 hover:bg-white/25 text-white border border-white/20 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition-transform active:scale-95">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-amber-300"></i>
+                        <span class="hidden sm:inline">Catat Log</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <div class="md:hidden grid grid-cols-3 border-t border-white/10 bg-corp-950/75 backdrop-blur-md text-xs font-semibold">
+        <!-- iOS / Android Segmented Sub Navigation -->
+        <div class="md:hidden grid grid-cols-4 border-t border-white/10 bg-corp-950/80 backdrop-blur-md text-[11px] font-semibold">
             <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="py-2.5 flex flex-col items-center gap-1 text-white border-b-2 border-amber-400 transition">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+            </button>
+            <button onclick="switchTab('wo')" id="mnav-wo" class="py-2.5 flex flex-col items-center gap-1 text-corp-200 border-b-2 border-transparent transition relative">
+                <i data-lucide="clipboard-pen-line" class="w-4 h-4"></i> WO Dept
             </button>
             <button onclick="switchTab('logs')" id="mnav-logs" class="py-2.5 flex flex-col items-center gap-1 text-corp-200 border-b-2 border-transparent transition">
                 <i data-lucide="clipboard-list" class="w-4 h-4"></i> Check Log
             </button>
             <button onclick="switchTab('assets')" id="mnav-assets" class="py-2.5 flex flex-col items-center gap-1 text-corp-200 border-b-2 border-transparent transition">
-                <i data-lucide="barcode" class="w-4 h-4"></i> Aset & Barcode
+                <i data-lucide="barcode" class="w-4 h-4"></i> Barcode
             </button>
         </div>
     </header>
@@ -287,49 +324,58 @@
             </div>
 
             <!-- Elegant KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-5">
-                <div class="elegant-card elegant-kpi p-4 sm:p-5">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-4">
+                <div class="elegant-card elegant-kpi p-4">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Check Log</span>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Check Log</span>
                         <div class="p-2 bg-corp-50 text-corp-600 rounded-xl"><i data-lucide="file-check-2" class="w-4 h-4"></i></div>
                     </div>
-                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-2.5" id="kpi-total">0</p>
-                    <p class="text-[11px] text-slate-400 mt-1">Riwayat pemeliharaan</p>
+                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-slate-900 mt-2" id="kpi-total">0</p>
+                    <p class="text-[11px] text-emerald-600 font-semibold mt-1" id="kpi-rate">0% Selesai</p>
                 </div>
 
-                <div class="elegant-card elegant-kpi p-4 sm:p-5">
+                <div class="elegant-card elegant-kpi p-4 border-amber-200/90">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Completed</span>
-                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+                        <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">WO Aktif (Open)</span>
+                        <div class="p-2 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="flame" class="w-4 h-4"></i></div>
                     </div>
-                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-emerald-600 mt-2.5" id="kpi-completed">0</p>
-                    <p class="text-[11px] text-emerald-600/80 font-semibold mt-1" id="kpi-rate">0% Completion Rate</p>
+                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-amber-600 mt-2" id="kpi-wo-open">0</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Permintaan & kerusakan</p>
                 </div>
 
-                <div class="elegant-card elegant-kpi p-4 sm:p-5">
+                <div class="elegant-card elegant-kpi p-4 border-emerald-200/90">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pending / Progress</span>
-                        <div class="p-2 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="clock" class="w-4 h-4"></i></div>
+                        <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">WO Selesai</span>
+                        <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="badge-check" class="w-4 h-4"></i></div>
                     </div>
-                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-amber-600 mt-2.5" id="kpi-pending">0</p>
+                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-emerald-600 mt-2" id="kpi-wo-done">0</p>
+                    <p class="text-[11px] text-emerald-600/80 mt-1">Tercatat ke Check Log</p>
+                </div>
+
+                <div class="elegant-card elegant-kpi p-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pending Part</span>
+                        <div class="p-2 bg-orange-50 text-orange-600 rounded-xl"><i data-lucide="clock" class="w-4 h-4"></i></div>
+                    </div>
+                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-orange-600 mt-2" id="kpi-pending">0</p>
                     <p class="text-[11px] text-slate-400 mt-1">Menunggu part / proses</p>
                 </div>
 
-                <div class="elegant-card elegant-kpi p-4 sm:p-5 border-rose-200/90">
+                <div class="elegant-card elegant-kpi p-4 border-rose-200/90">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-rose-600 uppercase tracking-wider">H-3 & Overdue PM</span>
+                        <span class="text-[10px] font-bold text-rose-600 uppercase tracking-wider">H-3 & Overdue</span>
                         <div class="p-2 bg-rose-50 text-rose-600 rounded-xl"><i data-lucide="bell-ring" class="w-4 h-4"></i></div>
                     </div>
-                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-rose-600 mt-2.5" id="kpi-overdue">0</p>
-                    <p class="text-[11px] text-rose-500 font-medium mt-1">Perlu tindakan segera</p>
+                    <p class="text-2xl sm:text-3xl font-display font-extrabold text-rose-600 mt-2" id="kpi-overdue">0</p>
+                    <p class="text-[11px] text-rose-500 font-medium mt-1">Jadwal PM kritis</p>
                 </div>
 
-                <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-corp-800 via-corp-900 to-slate-950 text-white p-4 sm:p-5 rounded-[1.35rem] shadow-lg border border-corp-700/50">
+                <div class="col-span-2 md:col-span-1 bg-gradient-to-br from-corp-800 via-corp-900 to-slate-950 text-white p-4 rounded-[1.35rem] shadow-lg border border-corp-700/50">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-corp-200 uppercase tracking-wider">Total Biaya Part</span>
+                        <span class="text-[10px] font-bold text-corp-200 uppercase tracking-wider">Total Biaya Part</span>
                         <div class="p-2 bg-white/10 text-amber-400 rounded-xl"><i data-lucide="banknote" class="w-4 h-4"></i></div>
                     </div>
-                    <p class="text-xl sm:text-2xl font-display font-extrabold text-white mt-2.5 truncate" id="kpi-cost">Rp 0</p>
+                    <p class="text-lg sm:text-xl font-display font-extrabold text-white mt-2 truncate" id="kpi-cost">Rp 0</p>
                     <p class="text-[11px] text-corp-200/85 mt-1">Sparepart & vendor</p>
                 </div>
             </div>
@@ -338,8 +384,8 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
                 <div class="elegant-card p-5 sm:p-6 lg:col-span-2">
                     <div class="mb-4">
-                        <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base">Distribusi Maintenance per Department</h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Perbandingan Preventive (PM) vs Corrective / Lainnya di setiap departemen hotel</p>
+                        <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base">Distribusi Maintenance & Working Order per Department</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Rekap pekerjaan Preventive (PM), Working Order (WO), dan Corrective/Lainnya per departemen</p>
                     </div>
                     <div class="h-64">
                         <canvas id="deptChart"></canvas>
@@ -358,14 +404,25 @@
             </div>
 
             <!-- Bottom Row -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
                 <div class="elegant-card p-5 sm:p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div>
-                            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base">Produktivitas Teknisi / Pelaksana</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Jumlah pekerjaan diselesaikan oleh masing-masing PIC</p>
+                            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base">Record Working Order (WO)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Permintaan departemen & perbaikan lapangan</p>
                         </div>
-                        <span class="text-[11px] font-bold bg-corp-50 text-corp-700 border border-corp-100 px-3 py-1 rounded-full">Team Engineering</span>
+                        <button onclick="switchTab('wo')" class="text-xs font-bold text-corp-600 hover:text-corp-800">Kelola &rarr;</button>
+                    </div>
+                    <div id="dashboardWoList" class="space-y-2.5"></div>
+                </div>
+
+                <div class="elegant-card p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base">Produktivitas Teknisi / PIC</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Akumulasi pekerjaan selesai per pelaksana</p>
+                        </div>
+                        <span class="text-[11px] font-bold bg-corp-50 text-corp-700 border border-corp-100 px-2.5 py-1 rounded-full">Engineering</span>
                     </div>
                     <div id="techLeaderboard" class="space-y-3"></div>
                 </div>
@@ -373,23 +430,61 @@
                 <div class="elegant-card p-5 sm:p-6">
                     <div class="flex items-center justify-between mb-4">
                         <div>
-                            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base">Prioritas Jadwal Next Maintenance</h3>
-                            <p class="text-xs text-slate-500 mt-0.5">Peralatan yang memasuki H-3 atau melewati jatuh tempo PM</p>
+                            <h3 class="font-display font-bold text-slate-900 text-sm sm:text-base">Prioritas Jadwal Next PM</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Peralatan masuk H-3 atau melewati due date</p>
                         </div>
-                        <button onclick="switchTab('assets')" class="text-xs font-bold text-corp-600 hover:text-corp-800">Lihat Semua &rarr;</button>
+                        <button onclick="switchTab('assets')" class="text-xs font-bold text-corp-600 hover:text-corp-800">Semua &rarr;</button>
                     </div>
                     <div id="upcomingPmList" class="space-y-2.5"></div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== TAB 2: MAINTENANCE CHECK LOG ==================== -->
+        <!-- ==================== TAB 2: WORKING ORDER ==================== -->
+        <section id="tab-wo" class="hidden space-y-5">
+            <div class="elegant-card p-4 sm:p-5 space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-display font-bold text-slate-900 text-base sm:text-lg">Working Order (Kerusakan Lapangan & Perintah Department)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tulis cepat temuan kerusakan atau perintah departemen lain; saat ditandai <strong>Selesai (Completed)</strong> otomatis tercatat ke Check Log & Dashboard</p>
+                    </div>
+                    <button onclick="openModal('woModal')" class="bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 self-start md:self-auto transition">
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i> Buat Working Order Baru
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-slate-100">
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        <input type="text" id="woSearch" oninput="renderWorkingOrders()" placeholder="Cari nomor WO, alat, lokasi, pelapor..." class="elegant-input w-full pl-9 pr-3 py-2 text-xs">
+                    </div>
+                    <select id="woFilterDept" onchange="renderWorkingOrders()" class="elegant-input py-2 px-3 text-xs">
+                        <option value="">Semua Department Pemohon</option>
+                    </select>
+                    <select id="woFilterStatus" onchange="renderWorkingOrders()" class="elegant-input py-2 px-3 text-xs">
+                        <option value="">Semua Status WO</option>
+                        <option value="Open">Open (Baru Masuk)</option>
+                        <option value="In Progress">In Progress (Dikerjakan)</option>
+                        <option value="Completed">Completed (Selesai & Tercatat)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="woGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+            <div id="emptyWoState" class="hidden elegant-card py-12 text-center">
+                <i data-lucide="inbox" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+                <p class="text-sm font-semibold text-slate-600">Belum ada Working Order sesuai filter</p>
+                <p class="text-xs text-slate-400 mt-0.5">Klik "Buat Working Order Baru" untuk mencatat kerusakan atau perintah departemen lain</p>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: MAINTENANCE CHECK LOG ==================== -->
         <section id="tab-logs" class="hidden space-y-5">
             <div class="elegant-card p-4 sm:p-5 space-y-4">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-display font-bold text-slate-900 text-base sm:text-lg">Log Aktivitas Maintenance Peralatan</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Filter berdasarkan departemen, lokasi, status, jenis maintenance, atau nama teknisi</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Mencakup PM terjadwal, inspeksi, dan Working Order yang telah selesai dikerjakan</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
@@ -430,7 +525,7 @@
                         <h2 class="text-lg font-bold uppercase">Laporan Audit Maintenance Peralatan Hotel</h2>
                         <p class="text-xs text-slate-600" id="printReportDate"></p>
                     </div>
-                    <img src="logo%20platinum%20hotel%20Balikpapan.png" alt="Logo" class="h-10 object-contain" onerror="this.style.display='none'">
+                    <img src="logo%20platinum%20hotel%20Balikpapan.png" alt="Logo" class="h-10 object-contain">
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
@@ -457,12 +552,12 @@
             </div>
         </section>
 
-        <!-- ==================== TAB 3: MASTER ASSET & AUTO BARCODE GENERATOR ==================== -->
+        <!-- ==================== TAB 4: MASTER ASSET & AUTO BARCODE GENERATOR ==================== -->
         <section id="tab-assets" class="hidden space-y-5">
             <div class="elegant-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
                     <h2 class="font-display font-bold text-slate-900 text-base sm:text-lg">Master Peralatan Hotel & Generator Barcode Stiker</h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Barcode hanya memuat kode aset murni untuk di-scan scanner/kamera, tanpa teks keterangan tambahan</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Barcode hanya memuat persis kode yang ditulis pada kolom Kode Barcode Aset</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="relative">
@@ -479,6 +574,121 @@
         </section>
 
     </main>
+
+    <!-- ==================== MODAL 0: BUAT / EDIT WORKING ORDER ==================== -->
+    <div id="woModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden my-auto border border-slate-200/80">
+            <div class="bg-gradient-to-r from-slate-900 via-corp-900 to-corp-800 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-amber-400/20 rounded-xl text-amber-400"><i data-lucide="clipboard-pen-line" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 class="font-display font-bold text-base" id="woModalTitle">Buat Working Order (WO)</h3>
+                        <p class="text-[11px] text-corp-200">Kerusakan lapangan atau perintah/permintaan dari Department lain</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('woModal')" class="text-corp-200 hover:text-white p-1 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <form id="woForm" onsubmit="saveWorkingOrder(event)" class="p-5 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+                <input type="hidden" id="woId">
+
+                <div class="bg-amber-50/90 p-3.5 rounded-2xl border border-amber-200/80">
+                    <label class="block text-xs font-bold text-amber-950 mb-1.5">Tautkan Peralatan Terdaftar (Opsional — Otomatis Isi Nama & Lokasi)</label>
+                    <select id="woAssetSelect" onchange="autofillWoFromAsset()" class="elegant-input w-full px-3 py-2 text-xs bg-white">
+                        <option value="">-- Pilih Peralatan Terdaftar atau Tulis Langsung di Bawah --</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal WO *</label>
+                        <input type="date" id="woDate" required class="elegant-input w-full px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Sumber / Department *</label>
+                        <select id="woDept" required class="elegant-input w-full px-3 py-2 text-xs">
+                            <option value="F&B Kitchen & Stewarding">F&B Kitchen & Stewarding</option>
+                            <option value="F&B Restaurant, Bar & Lounge">F&B Restaurant, Bar & Lounge</option>
+                            <option value="Housekeeping & Guest Rooms">Housekeeping & Guest Rooms</option>
+                            <option value="Front Office & Lobby">Front Office & Lobby</option>
+                            <option value="Banquet & Convention Hall">Banquet & Convention Hall</option>
+                            <option value="Laundry & Linen">Laundry & Linen</option>
+                            <option value="Health Club, Pool & Spa">Health Club, Pool & Spa</option>
+                            <option value="Engineering / Back of House">Engineering / Back of House</option>
+                            <option value="IT & Security">IT & Security</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Prioritas *</label>
+                        <select id="woPriority" required class="elegant-input w-full px-3 py-2 text-xs">
+                            <option value="Normal">Normal</option>
+                            <option value="Urgent">Urgent (Segera)</option>
+                            <option value="Emergency (Guest/Operasional)">Emergency (Guest / Operasional)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Peralatan / Perintah Pekerjaan *</label>
+                        <input type="text" id="woEquipment" required placeholder="Contoh: Chiller Walk-in / Lampu Ballroom / Keran Kamar 412" class="elegant-input w-full px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Spesifik *</label>
+                        <input type="text" id="woLocation" required placeholder="Contoh: Main Kitchen / Grand Golden Ballroom / Kamar 412" class="elegant-input w-full px-3 py-2 text-xs">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Sistem MEP *</label>
+                        <select id="woCategory" required class="elegant-input w-full px-3 py-2 text-xs">
+                            <option value="HVAC & Refrigeration">HVAC & Refrigeration</option>
+                            <option value="Electrical & Genset">Electrical & Genset</option>
+                            <option value="Plumbing, WTP & STP">Plumbing, WTP & STP</option>
+                            <option value="Kitchen & Laundry Equip">Kitchen & Laundry Equip</option>
+                            <option value="Fire Safety & Elevator">Fire Safety & Elevator</option>
+                            <option value="Civil, Building & Interior">Civil, Building & Interior</option>
+                            <option value="Pool & Boiler">Pool & Boiler</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Pelapor / Perintah Dari</label>
+                        <input type="text" id="woRequester" placeholder="Contoh: Chef / Housekeeping Spv / Banquet" class="elegant-input w-full px-3 py-2 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Teknisi Ditugaskan *</label>
+                        <select id="woTechnician" required class="elegant-input w-full px-3 py-2 text-xs"></select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Uraian Kerusakan / Perintah Pekerjaan *</label>
+                    <textarea id="woDescription" rows="3" required placeholder="Tuliskan detail kerusakan di lapangan atau instruksi/perintah dari departemen lain..." class="elegant-input w-full px-3 py-2 text-xs"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Status Working Order *</label>
+                        <select id="woStatus" required class="elegant-input w-full px-3 py-2 text-xs">
+                            <option value="Open">Open (Menunggu / Baru Dicatat)</option>
+                            <option value="In Progress">In Progress (Sedang Dikerjakan)</option>
+                            <option value="Completed">Completed (Selesai & Masuk Check Log)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Estimasi Biaya Part (Rp)</label>
+                        <input type="number" id="woCost" value="0" min="0" step="1000" class="elegant-input w-full px-3 py-2 text-xs">
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-200 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('woModal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+                    <button type="submit" class="px-5 py-2 text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 rounded-xl shadow">Simpan Working Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- ==================== MODAL 1: INPUT / EDIT MAINTENANCE LOG ==================== -->
     <div id="logModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
@@ -552,7 +762,6 @@
                     </div>
                 </div>
 
-                <!-- JENIS MAINTENANCE + CUSTOM -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <div class="flex items-center justify-between mb-1">
@@ -565,7 +774,6 @@
                         <input type="text" id="logTypeCustom" placeholder="Tulis jenis maintenance custom..." class="hidden elegant-input mt-2 w-full px-3 py-2 text-xs bg-corp-50/40">
                     </div>
 
-                    <!-- DIKERJAKAN OLEH (CUSTOM SELECT: Jan, Imron, Achmad, Kahar + Custom + Delete) -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label class="block text-xs font-semibold text-slate-700">Dikerjakan Oleh (Teknisi / Vendor) *</label>
@@ -610,22 +818,22 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL 2: REGISTRASI ASET + CODE-ONLY BARCODE PREVIEW ==================== -->
+    <!-- ==================== MODAL 2: REGISTRASI ASET + EXACT CODE BARCODE ==================== -->
     <div id="assetModal" class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden my-auto border border-slate-200/80">
             <div class="bg-gradient-to-r from-corp-900 to-corp-800 text-white px-6 py-4 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <div class="p-2 bg-white/10 rounded-xl text-amber-400"><i data-lucide="barcode" class="w-5 h-5"></i></div>
-                    <h3 class="font-display font-bold text-base">Registrasi Peralatan & Barcode Kode Saja</h3>
+                    <h3 class="font-display font-bold text-base">Registrasi Peralatan & Barcode Sesuai Kode</h3>
                 </div>
                 <button onclick="closeModal('assetModal')" class="text-corp-200 hover:text-white p-1 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
             <form id="assetForm" onsubmit="saveAsset(event)" class="p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Barcode Aset (Otomatis / Edit) *</label>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Barcode Aset (Tulis / Edit Kode) *</label>
                         <div class="flex gap-1.5">
-                            <input type="text" id="assetCode" required oninput="updateLiveBarcodePreview()" class="elegant-input w-full px-3 py-2 text-xs font-mono font-bold uppercase">
+                            <input type="text" id="assetCode" required oninput="updateLiveBarcodePreview()" placeholder="Ketik kode barcode, misal: ENG-HVAC-01" class="elegant-input w-full px-3 py-2 text-xs font-mono font-bold uppercase">
                             <button type="button" onclick="generateAutoAssetCode()" title="Generate Kode Baru" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-slate-700 border border-slate-200">
                                 <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                             </button>
@@ -651,7 +859,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Department *</label>
-                        <select id="assetDept" onchange="generateAutoAssetCode()" class="elegant-input w-full px-3 py-2 text-xs">
+                        <select id="assetDept" class="elegant-input w-full px-3 py-2 text-xs">
                             <option value="Engineering / Back of House">Engineering / Back of House</option>
                             <option value="Front Office & Lobby">Front Office & Lobby</option>
                             <option value="Housekeeping & Guest Rooms">Housekeeping & Guest Rooms</option>
@@ -672,7 +880,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori MEP *</label>
-                        <select id="assetCat" onchange="generateAutoAssetCode()" class="elegant-input w-full px-3 py-2 text-xs">
+                        <select id="assetCat" class="elegant-input w-full px-3 py-2 text-xs">
                             <option value="HVAC & Refrigeration">HVAC & Refrigeration</option>
                             <option value="Electrical & Genset">Electrical & Genset</option>
                             <option value="Plumbing, WTP & STP">Plumbing, WTP & STP</option>
@@ -688,9 +896,8 @@
                     </div>
                 </div>
 
-                <!-- LIVE BARCODE PREVIEW BOX (CODE ONLY, NO EXTRA TEXT) -->
                 <div class="bg-slate-50/90 border-2 border-dashed border-slate-300 rounded-2xl p-4 text-center">
-                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Preview Barcode (Hanya Kode Saja)</p>
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Preview Barcode (Sesuai Kode Tertulis)</p>
                     <div class="inline-block bg-white border border-slate-300 rounded-xl px-5 py-3 shadow-xs">
                         <svg id="liveBarcodeSvg" class="mx-auto"></svg>
                     </div>
@@ -706,7 +913,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL 3: PRINTABLE ASSET BARCODE STICKER (CODE ONLY) ==================== -->
+    <!-- ==================== MODAL 3: PRINTABLE ASSET BARCODE STICKER ==================== -->
     <div id="barcodePrintModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden border border-slate-200/80">
             <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
@@ -718,7 +925,7 @@
             </div>
 
             <div class="p-6 flex flex-col items-center bg-slate-100">
-                <p class="text-xs text-slate-500 mb-3 text-center">Barcode berisi kode aset saja, siap print & ditempel pada unit:</p>
+                <p class="text-xs text-slate-500 mb-3 text-center">Barcode memuat persis kode aset yang ditulis, siap print & ditempel pada unit:</p>
                 
                 <div id="printLabelArea" class="bg-white border-2 border-slate-900 rounded-2xl px-6 py-4 shadow-md flex flex-col items-center justify-center">
                     <svg id="stickerBarcodeSvg" class="max-h-20"></svg>
@@ -756,6 +963,204 @@
     </div>
 
     <script>
+        // ==================== KONFIGURASI SUPABASE ====================
+        const SUPABASE_URL = '';
+        const SUPABASE_ANON_KEY = '';
+
+        const sbClient = (typeof supabase !== 'undefined' && SUPABASE_URL.startsWith('https://') && SUPABASE_ANON_KEY)
+            ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        function updateSyncBadge(mode) {
+            const badge = document.getElementById('dbSyncBadge');
+            if (!badge) return;
+            if (mode === 'online') {
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Supabase`;
+            } else {
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Local`;
+            }
+        }
+
+        function mapAssetToDb(a) {
+            return {
+                id: a.id,
+                code: a.code,
+                name: a.name,
+                dept: a.dept,
+                loc: a.loc,
+                cat: a.cat,
+                cycle: Number(a.cycle || 30),
+                last_pm: a.lastPm || '-',
+                next_pm: a.nextPm || null,
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapAssetFromDb(r) {
+            return {
+                id: r.id,
+                code: r.code,
+                name: r.name,
+                dept: r.dept,
+                loc: r.loc,
+                cat: r.cat,
+                cycle: Number(r.cycle || 30),
+                lastPm: r.last_pm || '-',
+                nextPm: r.next_pm || ''
+            };
+        }
+
+        function mapWoToDb(w) {
+            return {
+                id: w.id,
+                wo_date: w.date,
+                dept: w.dept,
+                priority: w.priority,
+                asset_id: w.assetId || null,
+                equipment: w.equipment,
+                loc: w.loc,
+                category: w.category,
+                requester: w.requester || '',
+                technician: w.technician,
+                description: w.description,
+                status: w.status,
+                cost: Number(w.cost || 0),
+                linked_log_id: w.linkedLogId || '',
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapWoFromDb(r) {
+            return {
+                id: r.id,
+                date: r.wo_date,
+                dept: r.dept,
+                priority: r.priority,
+                assetId: r.asset_id || '',
+                equipment: r.equipment,
+                loc: r.loc,
+                category: r.category,
+                requester: r.requester || '',
+                technician: r.technician,
+                description: r.description,
+                status: r.status,
+                cost: Number(r.cost || 0),
+                linkedLogId: r.linked_log_id || ''
+            };
+        }
+
+        function mapLogToDb(l) {
+            return {
+                id: l.id,
+                log_date: l.date,
+                log_time: l.time || '09:00',
+                asset_id: l.assetId || null,
+                dept: l.dept,
+                loc: l.loc,
+                equipment: l.equipment,
+                category: l.category,
+                maint_type: l.type,
+                technician: l.technician,
+                description: l.description,
+                status: l.status,
+                cost: Number(l.cost || 0),
+                next_pm: l.nextPm || '',
+                updated_at: new Date().toISOString()
+            };
+        }
+
+        function mapLogFromDb(r) {
+            return {
+                id: r.id,
+                date: r.log_date,
+                time: r.log_time || '09:00',
+                assetId: r.asset_id || '',
+                dept: r.dept,
+                loc: r.loc,
+                equipment: r.equipment,
+                category: r.category,
+                type: r.maint_type,
+                technician: r.technician,
+                description: r.description,
+                status: r.status,
+                cost: Number(r.cost || 0),
+                nextPm: r.next_pm || ''
+            };
+        }
+
+        async function loadEngineeringFromSupabase() {
+            if (!sbClient) {
+                updateSyncBadge('local');
+                return;
+            }
+
+            try {
+                const [assetsRes, woRes, logsRes] = await Promise.all([
+                    sbClient.from('eng_master_assets').select('*').order('next_pm', { ascending: true }),
+                    sbClient.from('eng_working_orders').select('*').order('created_at', { ascending: false }),
+                    sbClient.from('eng_check_logs').select('*').order('created_at', { ascending: false })
+                ]);
+
+                if (!assetsRes.error && Array.isArray(assetsRes.data) && assetsRes.data.length > 0) {
+                    assets = assetsRes.data.map(mapAssetFromDb);
+                }
+                if (!woRes.error && Array.isArray(woRes.data) && woRes.data.length > 0) {
+                    workingOrders = woRes.data.map(mapWoFromDb);
+                }
+                if (!logsRes.error && Array.isArray(logsRes.data) && logsRes.data.length > 0) {
+                    logs = logsRes.data.map(mapLogFromDb);
+                }
+
+                if (!assetsRes.error && !woRes.error && !logsRes.error) {
+                    updateSyncBadge('online');
+                    persistData();
+                    refreshAll();
+                } else {
+                    updateSyncBadge('local');
+                }
+            } catch (err) {
+                console.warn('Supabase load skipped:', err);
+                updateSyncBadge('local');
+            }
+        }
+
+        async function syncAssetToSupabase(asset) {
+            if (!sbClient) return;
+            const { error } = await sbClient.from('eng_master_assets').upsert(mapAssetToDb(asset), { onConflict: 'id' });
+            if (error) console.error('Supabase asset upsert error:', error.message);
+        }
+
+        async function deleteAssetFromSupabase(assetId) {
+            if (!sbClient) return;
+            const { error } = await sbClient.from('eng_master_assets').delete().eq('id', assetId);
+            if (error) console.error('Supabase asset delete error:', error.message);
+        }
+
+        async function syncWoToSupabase(wo) {
+            if (!sbClient) return;
+            const { error } = await sbClient.from('eng_working_orders').upsert(mapWoToDb(wo), { onConflict: 'id' });
+            if (error) console.error('Supabase WO upsert error:', error.message);
+        }
+
+        async function deleteWoFromSupabase(woId) {
+            if (!sbClient) return;
+            const { error } = await sbClient.from('eng_working_orders').delete().eq('id', woId);
+            if (error) console.error('Supabase WO delete error:', error.message);
+        }
+
+        async function syncLogToSupabase(logItem) {
+            if (!sbClient) return;
+            const { error } = await sbClient.from('eng_check_logs').upsert(mapLogToDb(logItem), { onConflict: 'id' });
+            if (error) console.error('Supabase log upsert error:', error.message);
+        }
+
+        async function deleteLogFromSupabase(logId) {
+            if (!sbClient) return;
+            const { error } = await sbClient.from('eng_check_logs').delete().eq('id', logId);
+            if (error) console.error('Supabase log delete error:', error.message);
+        }
+
+        // ==================== SEED DATA ====================
         function offsetDateStr(daysOffset) {
             const d = new Date();
             d.setDate(d.getDate() + daysOffset);
@@ -774,6 +1179,7 @@
         const defaultMaintTypes = [
             'Preventive Maintenance (PM)',
             'Corrective Maintenance / Breakdown (CM)',
+            'Working Order (WO / Permintaan Dept)',
             'Daily Inspection / Checklist',
             'Overhaul / Specialist Vendor',
             'Calibration & Safety Test'
@@ -788,6 +1194,57 @@
             { id: 'AST-06', code: 'ENG-LND-01', name: 'Industrial Washer Extractor 50kg & Flatwork Ironer', dept: 'Laundry & Linen', loc: 'Basement Laundry', cat: 'Kitchen & Laundry Equip', cycle: 30, lastPm: offsetDateStr(-20), nextPm: offsetDateStr(10) },
             { id: 'AST-07', code: 'ENG-PLB-01', name: 'Booster Pump & Roof Water Tank Level Control', dept: 'Housekeeping & Guest Rooms', loc: 'Rooftop Tank Area', cat: 'Plumbing, WTP & STP', cycle: 30, lastPm: offsetDateStr(-18), nextPm: offsetDateStr(12) },
             { id: 'AST-08', code: 'ENG-POL-01', name: 'Infinity Pool Sand Filter & Dosing Pump', dept: 'Health Club, Pool & Spa', loc: 'Pool Deck Pump Room', cat: 'Pool & Boiler', cycle: 7, lastPm: offsetDateStr(-6), nextPm: offsetDateStr(1) }
+        ];
+
+        const defaultWorkingOrders = [
+            {
+                id: 'WO-201',
+                date: offsetDateStr(0),
+                dept: 'F&B Kitchen & Stewarding',
+                priority: 'Urgent',
+                assetId: 'AST-03',
+                equipment: '[ENG-KIT-01] Rational Combi Oven & Exhaust Hood',
+                loc: 'Main Kitchen Lt. 1',
+                category: 'Kitchen & Laundry Equip',
+                requester: 'Sous Chef Kitchen',
+                technician: 'Jan',
+                description: 'Pintu combi oven kurang rapat dan exhaust fan bergetar saat jam makan siang.',
+                status: 'In Progress',
+                cost: 150000,
+                linkedLogId: ''
+            },
+            {
+                id: 'WO-202',
+                date: offsetDateStr(-1),
+                dept: 'Housekeeping & Guest Rooms',
+                priority: 'Normal',
+                assetId: '',
+                equipment: 'Shower Mixer & Air Panas Kamar 614',
+                loc: 'Lantai 6 - Kamar 614',
+                category: 'Plumbing, WTP & STP',
+                requester: 'HK Supervisor',
+                technician: 'Imron',
+                description: 'Perintah dari Housekeeping untuk mengganti cartridge shower mixer yang bocor sebelum check-in tamu.',
+                status: 'Completed',
+                cost: 95000,
+                linkedLogId: 'LOG-WO-202'
+            },
+            {
+                id: 'WO-203',
+                date: offsetDateStr(0),
+                dept: 'Banquet & Convention Hall',
+                priority: 'Emergency (Guest/Operasional)',
+                assetId: 'AST-05',
+                equipment: '[ENG-BQT-01] AHU & Lighting Grand Ballroom',
+                loc: 'Grand Golden Ballroom',
+                category: 'HVAC & Refrigeration',
+                requester: 'Banquet Manager',
+                technician: 'Achmad',
+                description: 'Permintaan set suhu ruangan 20°C dan pengecekan 2 titik spotlight panggung menjelang event.',
+                status: 'Open',
+                cost: 0,
+                linkedLogId: ''
+            }
         ];
 
         const defaultLogs = [
@@ -808,35 +1265,19 @@
                 nextPm: offsetDateStr(2)
             },
             {
-                id: 'LOG-1002',
+                id: 'LOG-WO-202',
                 date: offsetDateStr(-1),
-                time: '14:15',
-                assetId: '',
-                dept: 'F&B Restaurant, Bar & Lounge',
-                loc: 'Sky Lounge & Rooftop Bar',
-                equipment: 'Under Counter Chiller Bar #2',
-                category: 'HVAC & Refrigeration',
-                type: 'Corrective Maintenance / Breakdown (CM)',
-                technician: 'Imron',
-                description: 'Suhu chiller naik ke 11°C. Dilakukan pembersihan kondensor tersumbat debu, penggantian thermostat digital, suhu kembali normal 3°C.',
-                status: 'Completed',
-                cost: 350000,
-                nextPm: offsetDateStr(29)
-            },
-            {
-                id: 'LOG-1003',
-                date: offsetDateStr(-2),
-                time: '11:00',
+                time: '15:10',
                 assetId: '',
                 dept: 'Housekeeping & Guest Rooms',
-                loc: 'Lantai 7 - Kamar 708',
-                equipment: 'FCU (Fan Coil Unit) & Motorized Valve',
-                category: 'HVAC & Refrigeration',
-                type: 'Corrective Maintenance / Breakdown (CM)',
-                technician: 'Achmad',
-                description: 'Keluhan tamu AC menetes. Drain pan dibersihkan, flushing pipa drainase dengan tekanan nitrogen, isolasi pipa diperbarui.',
+                loc: 'Lantai 6 - Kamar 614',
+                equipment: 'Shower Mixer & Air Panas Kamar 614',
+                category: 'Plumbing, WTP & STP',
+                type: 'Working Order (WO / Permintaan Dept)',
+                technician: 'Imron',
+                description: '[WO-202 | HK Supervisor] Perintah dari Housekeeping untuk mengganti cartridge shower mixer yang bocor sebelum check-in tamu.',
                 status: 'Completed',
-                cost: 75000,
+                cost: 95000,
                 nextPm: ''
             },
             {
@@ -857,19 +1298,52 @@
             }
         ];
 
-        let logs = JSON.parse(localStorage.getItem('hotel_eng_logs_v3')) || defaultLogs;
-        let assets = JSON.parse(localStorage.getItem('hotel_eng_assets_v3')) || defaultAssets;
-        let techList = JSON.parse(localStorage.getItem('hotel_eng_techs_v3')) || defaultTechList;
-        let maintTypes = JSON.parse(localStorage.getItem('hotel_eng_mtypes_v3')) || defaultMaintTypes;
+        let logs = JSON.parse(localStorage.getItem('hotel_eng_logs_v4')) || defaultLogs;
+        let assets = JSON.parse(localStorage.getItem('hotel_eng_assets_v4')) || defaultAssets;
+        let workingOrders = JSON.parse(localStorage.getItem('hotel_eng_wo_v4')) || defaultWorkingOrders;
+        let techList = JSON.parse(localStorage.getItem('hotel_eng_techs_v4')) || defaultTechList;
+        let maintTypes = JSON.parse(localStorage.getItem('hotel_eng_mtypes_v4')) || defaultMaintTypes;
 
         let deptChartInstance = null;
         let catChartInstance = null;
 
         function persistData() {
-            localStorage.setItem('hotel_eng_logs_v3', JSON.stringify(logs));
-            localStorage.setItem('hotel_eng_assets_v3', JSON.stringify(assets));
-            localStorage.setItem('hotel_eng_techs_v3', JSON.stringify(techList));
-            localStorage.setItem('hotel_eng_mtypes_v3', JSON.stringify(maintTypes));
+            localStorage.setItem('hotel_eng_logs_v4', JSON.stringify(logs));
+            localStorage.setItem('hotel_eng_assets_v4', JSON.stringify(assets));
+            localStorage.setItem('hotel_eng_wo_v4', JSON.stringify(workingOrders));
+            localStorage.setItem('hotel_eng_techs_v4', JSON.stringify(techList));
+            localStorage.setItem('hotel_eng_mtypes_v4', JSON.stringify(maintTypes));
+        }
+
+        function refreshIconsSafe() {
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        function initLogoFallback() {
+            const img = document.getElementById('hotelHeaderLogo');
+            const fallback = document.getElementById('hotelLogoFallback');
+            if (!img || !fallback) return;
+
+            const candidates = [
+                'logo%20platinum%20hotel%20Balikpapan.png',
+                'logo platinum hotel Balikpapan.png',
+                'Logo.png',
+                'logo.png'
+            ];
+            let idx = 0;
+
+            img.onerror = function() {
+                idx++;
+                if (idx < candidates.length) {
+                    img.src = candidates[idx];
+                } else {
+                    img.classList.add('hidden');
+                    fallback.classList.remove('hidden');
+                    fallback.classList.add('flex');
+                }
+            };
         }
 
         function populateTechDropdown(selectedVal = '') {
@@ -903,6 +1377,18 @@
             }
         }
 
+        function populateWoTechDropdown(selectedVal = '') {
+            const sel = document.getElementById('woTechnician');
+            sel.innerHTML = '';
+            techList.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                sel.appendChild(opt);
+            });
+            if (selectedVal) sel.value = selectedVal;
+        }
+
         function handleTechSelectChange() {
             const sel = document.getElementById('logTechnician');
             const customInp = document.getElementById('logTechnicianCustom');
@@ -928,6 +1414,7 @@
                 techList = techList.filter(t => t !== val);
                 persistData();
                 populateTechDropdown();
+                populateWoTechDropdown();
             }
         }
 
@@ -1052,7 +1539,7 @@
             }).join('');
 
             document.getElementById('h3UrgentModal').classList.remove('hidden');
-            lucide.createIcons();
+            refreshIconsSafe();
         }
 
         function closeUrgentModal() {
@@ -1060,7 +1547,7 @@
         }
 
         function switchTab(tabName) {
-            ['dashboard', 'logs', 'assets'].forEach(t => {
+            ['dashboard', 'wo', 'logs', 'assets'].forEach(t => {
                 document.getElementById('tab-' + t).classList.add('hidden');
                 
                 const btn = document.getElementById('nav-' + t);
@@ -1091,12 +1578,20 @@
             }
 
             if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'wo') renderWorkingOrders();
             if (tabName === 'logs') renderLogs();
             if (tabName === 'assets') renderAssets();
         }
 
         function openModal(id) {
             document.getElementById(id).classList.remove('hidden');
+            if (id === 'woModal' && !document.getElementById('woId').value) {
+                document.getElementById('woForm').reset();
+                document.getElementById('woModalTitle').innerText = 'Buat Working Order (WO)';
+                document.getElementById('woDate').value = getTodayStr();
+                populateWoAssetDropdown();
+                populateWoTechDropdown();
+            }
             if (id === 'logModal' && !document.getElementById('logId').value) {
                 document.getElementById('logForm').reset();
                 document.getElementById('logModalTitle').innerText = 'Catat Maintenance Check Log';
@@ -1110,12 +1605,13 @@
                 autoSetAssetNextPm();
                 generateAutoAssetCode();
             }
-            lucide.createIcons();
+            refreshIconsSafe();
         }
 
         function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
             if (id === 'logModal') document.getElementById('logId').value = '';
+            if (id === 'woModal') document.getElementById('woId').value = '';
         }
 
         function populateAssetDropdown() {
@@ -1125,6 +1621,17 @@
                 const opt = document.createElement('option');
                 opt.value = a.id;
                 opt.textContent = `[${a.code}] ${a.name} — (${a.dept})`;
+                select.appendChild(opt);
+            });
+        }
+
+        function populateWoAssetDropdown() {
+            const select = document.getElementById('woAssetSelect');
+            select.innerHTML = '<option value="">-- Pilih Peralatan Terdaftar atau Tulis Langsung di Bawah --</option>';
+            assets.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = a.id;
+                opt.textContent = `[${a.code}] ${a.name} — (${a.loc})`;
                 select.appendChild(opt);
             });
         }
@@ -1146,21 +1653,274 @@
             }
         }
 
-        // ==================== CODE-ONLY BARCODE GENERATION ====================
-        function generateAutoAssetCode() {
-            const cat = document.getElementById('assetCat').value || 'HVAC';
-            let prefix = 'MEP';
-            if (cat.includes('HVAC')) prefix = 'HVAC';
-            else if (cat.includes('Electrical')) prefix = 'ELC';
-            else if (cat.includes('Plumbing')) prefix = 'PLB';
-            else if (cat.includes('Kitchen')) prefix = 'KIT';
-            else if (cat.includes('Fire')) prefix = 'FSE';
-            else if (cat.includes('Civil')) prefix = 'CVL';
-            else if (cat.includes('Pool')) prefix = 'POL';
+        function autofillWoFromAsset() {
+            const assetId = document.getElementById('woAssetSelect').value;
+            if (!assetId) return;
+            const asset = assets.find(a => a.id === assetId);
+            if (asset) {
+                document.getElementById('woEquipment').value = `[${asset.code}] ${asset.name}`;
+                document.getElementById('woLocation').value = asset.loc;
+                document.getElementById('woCategory').value = asset.cat;
+            }
+        }
 
+        // ==================== WORKING ORDER CRUD & AUTO SYNC TO CHECK LOG ====================
+        function syncWorkingOrderToCheckLog(wo) {
+            const nowTime = new Date().toTimeString().slice(0, 5);
+            const targetLogId = wo.linkedLogId || ('LOG-' + wo.id);
+            const existingIdx = logs.findIndex(l => l.id === targetLogId);
+
+            const logEntry = {
+                id: targetLogId,
+                date: wo.date || getTodayStr(),
+                time: nowTime,
+                assetId: wo.assetId || '',
+                dept: wo.dept,
+                loc: wo.loc,
+                equipment: wo.equipment,
+                category: wo.category,
+                type: 'Working Order (WO / Permintaan Dept)',
+                technician: wo.technician,
+                description: `[${wo.id}${wo.requester ? ' • ' + wo.requester : ''}] ${wo.description}`,
+                status: 'Completed',
+                cost: Number(wo.cost || 0),
+                nextPm: ''
+            };
+
+            if (existingIdx !== -1) {
+                logs[existingIdx] = logEntry;
+            } else {
+                logs.unshift(logEntry);
+            }
+            wo.linkedLogId = logEntry.id;
+            syncLogToSupabase(logEntry);
+        }
+
+        function saveWorkingOrder(e) {
+            e.preventDefault();
+            const existingId = document.getElementById('woId').value;
+            const oldWo = existingId ? workingOrders.find(w => w.id === existingId) : null;
+
+            const woObj = {
+                id: existingId || ('WO-' + Date.now().toString().slice(-4)),
+                date: document.getElementById('woDate').value,
+                dept: document.getElementById('woDept').value,
+                priority: document.getElementById('woPriority').value,
+                assetId: document.getElementById('woAssetSelect').value,
+                equipment: document.getElementById('woEquipment').value.trim(),
+                loc: document.getElementById('woLocation').value.trim(),
+                category: document.getElementById('woCategory').value,
+                requester: document.getElementById('woRequester').value.trim(),
+                technician: document.getElementById('woTechnician').value,
+                description: document.getElementById('woDescription').value.trim(),
+                status: document.getElementById('woStatus').value,
+                cost: Number(document.getElementById('woCost').value || 0),
+                linkedLogId: oldWo ? oldWo.linkedLogId : ''
+            };
+
+            if (woObj.status === 'Completed') {
+                syncWorkingOrderToCheckLog(woObj);
+            }
+
+            if (existingId) {
+                const idx = workingOrders.findIndex(w => w.id === existingId);
+                if (idx !== -1) workingOrders[idx] = woObj;
+            } else {
+                workingOrders.unshift(woObj);
+            }
+
+            persistData();
+            syncWoToSupabase(woObj);
+            closeModal('woModal');
+            refreshAll();
+        }
+
+        function completeWorkingOrderNow(woId) {
+            const wo = workingOrders.find(w => w.id === woId);
+            if (!wo) return;
+            wo.status = 'Completed';
+            syncWorkingOrderToCheckLog(wo);
+            persistData();
+            syncWoToSupabase(wo);
+            refreshAll();
+        }
+
+        function editWorkingOrder(woId) {
+            const wo = workingOrders.find(w => w.id === woId);
+            if (!wo) return;
+
+            populateWoAssetDropdown();
+            populateWoTechDropdown(wo.technician);
+
+            document.getElementById('woId').value = wo.id;
+            document.getElementById('woModalTitle').innerText = `Edit Working Order (${wo.id})`;
+            document.getElementById('woDate').value = wo.date;
+            document.getElementById('woDept').value = wo.dept;
+            document.getElementById('woPriority').value = wo.priority;
+            document.getElementById('woAssetSelect').value = wo.assetId || '';
+            document.getElementById('woEquipment').value = wo.equipment;
+            document.getElementById('woLocation').value = wo.loc;
+            document.getElementById('woCategory').value = wo.category;
+            document.getElementById('woRequester').value = wo.requester || '';
+            document.getElementById('woDescription').value = wo.description;
+            document.getElementById('woStatus').value = wo.status;
+            document.getElementById('woCost').value = wo.cost || 0;
+
+            document.getElementById('woModal').classList.remove('hidden');
+            refreshIconsSafe();
+        }
+
+        function deleteWorkingOrder(woId) {
+            if (confirm(`Hapus Working Order ${woId}?`)) {
+                const wo = workingOrders.find(w => w.id === woId);
+                if (wo && wo.linkedLogId) {
+                    logs = logs.filter(l => l.id !== wo.linkedLogId);
+                    deleteLogFromSupabase(wo.linkedLogId);
+                }
+                workingOrders = workingOrders.filter(w => w.id !== woId);
+                persistData();
+                deleteWoFromSupabase(woId);
+                refreshAll();
+            }
+        }
+
+        function renderWorkingOrders() {
+            const deptSel = document.getElementById('woFilterDept');
+            const curDept = deptSel.value;
+            const depts = [...new Set(workingOrders.map(w => w.dept))];
+            deptSel.innerHTML = '<option value="">Semua Department Pemohon</option>';
+            depts.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d;
+                deptSel.appendChild(opt);
+            });
+            deptSel.value = curDept;
+
+            const q = (document.getElementById('woSearch')?.value || '').toLowerCase();
+            const fDept = deptSel.value;
+            const fStatus = document.getElementById('woFilterStatus')?.value || '';
+
+            const filtered = workingOrders.filter(w => {
+                const matchQ = !q ||
+                    w.id.toLowerCase().includes(q) ||
+                    w.equipment.toLowerCase().includes(q) ||
+                    w.loc.toLowerCase().includes(q) ||
+                    w.description.toLowerCase().includes(q) ||
+                    (w.requester || '').toLowerCase().includes(q) ||
+                    w.technician.toLowerCase().includes(q);
+                const matchDept = !fDept || w.dept === fDept;
+                const matchStatus = !fStatus || w.status === fStatus;
+                return matchQ && matchDept && matchStatus;
+            });
+
+            const grid = document.getElementById('woGrid');
+            const emptyState = document.getElementById('emptyWoState');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(w => {
+                let prioBadge = 'bg-slate-100 text-slate-700';
+                if (w.priority.includes('Emergency')) prioBadge = 'bg-rose-600 text-white';
+                else if (w.priority === 'Urgent') prioBadge = 'bg-amber-100 text-amber-800';
+
+                let statusBadge = 'bg-amber-100 text-amber-800';
+                if (w.status === 'Completed') statusBadge = 'bg-emerald-100 text-emerald-700';
+                else if (w.status === 'Open') statusBadge = 'bg-corp-100 text-corp-800';
+
+                return `
+                    <div class="elegant-card p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="font-mono text-[11px] font-extrabold bg-slate-900 text-white px-2.5 py-0.5 rounded-lg">${w.id}</span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${prioBadge}">${w.priority}</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${statusBadge}">${w.status}</span>
+                                </div>
+                            </div>
+
+                            <h3 class="font-display font-bold text-slate-900 text-sm">${w.equipment}</h3>
+                            <p class="text-xs text-corp-700 font-semibold mt-0.5">${w.dept}${w.requester ? ' • ' + w.requester : ''}</p>
+                            <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${w.loc} • ${formatDateIndo(w.date)}
+                            </p>
+
+                            <p class="mt-3 text-xs text-slate-700 bg-slate-50/90 p-3 rounded-2xl border border-slate-200/70 leading-relaxed">
+                                ${w.description}
+                            </p>
+
+                            <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+                                <span>PIC: <strong class="text-slate-800">${w.technician}</strong></span>
+                                <span>Part: <strong class="text-slate-800">${w.cost > 0 ? formatRupiah(w.cost) : 'Rp 0'}</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                            ${w.status !== 'Completed' ? `
+                                <button onclick="completeWorkingOrderNow('${w.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Selesaikan & Log
+                                </button>
+                            ` : `
+                                <span class="flex-1 text-center text-[11px] font-bold text-emerald-700 bg-emerald-50 py-2 px-2.5 rounded-xl border border-emerald-200/70">
+                                    ✓ Tercatat di Check Log
+                                </span>
+                            `}
+                            <button onclick="editWorkingOrder('${w.id}')" title="Edit WO" class="p-2 text-slate-500 hover:text-corp-600 hover:bg-corp-50 rounded-xl transition">
+                                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteWorkingOrder('${w.id}')" title="Delete WO" class="p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            refreshIconsSafe();
+        }
+
+        // ==================== EXACT-CODE BARCODE RENDERER ====================
+        function getExactBarcodeCode(rawCode) {
+            return String(rawCode || '').trim().toUpperCase();
+        }
+
+        function renderBarcodeSvg(selector, rawCode, opts = {}) {
+            const el = document.querySelector(selector);
+            const code = getExactBarcodeCode(rawCode);
+            if (!el) return;
+
+            if (!code || typeof JsBarcode === 'undefined') {
+                el.innerHTML = '';
+                return;
+            }
+
+            try {
+                JsBarcode(selector, code, {
+                    format: "CODE128",
+                    width: opts.width || 2,
+                    height: opts.height || 48,
+                    displayValue: opts.displayValue !== undefined ? opts.displayValue : true,
+                    text: code,
+                    fontSize: opts.fontSize || 13,
+                    fontOptions: "bold",
+                    textMargin: 3,
+                    margin: opts.margin !== undefined ? opts.margin : 4
+                });
+            } catch (e) {
+                console.warn('Barcode render error:', e);
+            }
+        }
+
+        function generateAutoAssetCode() {
             const num = String(assets.length + 1).padStart(2, '0');
             const rand = Math.floor(10 + Math.random() * 89);
-            document.getElementById('assetCode').value = `ENG-${prefix}-${num}${rand}`;
+            const codeInput = document.getElementById('assetCode');
+            codeInput.value = `ENG-AST-${num}${rand}`;
             updateLiveBarcodePreview();
         }
 
@@ -1172,36 +1932,30 @@
         }
 
         function updateLiveBarcodePreview() {
-            const code = (document.getElementById('assetCode').value || 'ENG-ASSET-01').toUpperCase();
-            try {
-                JsBarcode("#liveBarcodeSvg", code, {
-                    format: "CODE128",
-                    width: 2,
-                    height: 48,
-                    displayValue: true,
-                    fontSize: 13,
-                    fontOptions: "bold",
-                    margin: 4
-                });
-            } catch (e) {}
+            const code = getExactBarcodeCode(document.getElementById('assetCode').value);
+            renderBarcodeSvg('#liveBarcodeSvg', code || 'ENG-AST-01', {
+                width: 2,
+                height: 48,
+                displayValue: true,
+                fontSize: 13,
+                margin: 4
+            });
         }
 
         function openBarcodeStickerModal(assetId) {
             const asset = assets.find(a => a.id === assetId);
             if (!asset) return;
 
-            JsBarcode("#stickerBarcodeSvg", asset.code, {
-                format: "CODE128",
+            renderBarcodeSvg('#stickerBarcodeSvg', asset.code, {
                 width: 2.1,
                 height: 54,
                 displayValue: true,
                 fontSize: 14,
-                fontOptions: "bold",
                 margin: 4
             });
 
             document.getElementById('barcodePrintModal').classList.remove('hidden');
-            lucide.createIcons();
+            refreshIconsSafe();
         }
 
         function triggerPrintSticker() {
@@ -1211,7 +1965,6 @@
             setTimeout(() => document.body.classList.remove('printing-label'), 500);
         }
 
-        // ==================== QUICK BARCODE SCAN / LOOKUP ====================
         function openScanModal() {
             document.getElementById('scanModal').classList.remove('hidden');
             document.getElementById('barcodeScanInput').value = '';
@@ -1220,14 +1973,14 @@
         }
 
         function lookupAssetByBarcode() {
-            const q = document.getElementById('barcodeScanInput').value.trim().toUpperCase();
+            const q = getExactBarcodeCode(document.getElementById('barcodeScanInput').value);
             const box = document.getElementById('scanResultBox');
             if (!q) {
                 box.classList.add('hidden');
                 return;
             }
 
-            const found = assets.find(a => a.code.toUpperCase() === q || a.code.toUpperCase().includes(q) || a.name.toUpperCase().includes(q));
+            const found = assets.find(a => getExactBarcodeCode(a.code) === q || getExactBarcodeCode(a.code).includes(q) || a.name.toUpperCase().includes(q));
             box.classList.remove('hidden');
 
             if (!found) {
@@ -1268,6 +2021,7 @@
             `;
         }
 
+        // ==================== CRUD: LOGS ====================
         function saveLog(e) {
             e.preventDefault();
             const id = document.getElementById('logId').value;
@@ -1327,10 +2081,12 @@
                 if (assetIdx !== -1) {
                     assets[assetIdx].lastPm = date;
                     if (nextPm) assets[assetIdx].nextPm = nextPm;
+                    syncAssetToSupabase(assets[assetIdx]);
                 }
             }
 
             persistData();
+            syncLogToSupabase(logObj);
             closeModal('logModal');
             refreshAll();
         }
@@ -1358,13 +2114,14 @@
             document.getElementById('logNextPm').value = log.nextPm || '';
 
             document.getElementById('logModal').classList.remove('hidden');
-            lucide.createIcons();
+            refreshIconsSafe();
         }
 
         function deleteLog(id) {
             if (confirm('Hapus catatan check log maintenance ini?')) {
                 logs = logs.filter(l => l.id !== id);
                 persistData();
+                deleteLogFromSupabase(id);
                 refreshAll();
             }
         }
@@ -1372,9 +2129,10 @@
         function saveAsset(e) {
             e.preventDefault();
             const newId = 'AST-' + Date.now().toString().slice(-4);
+            const exactCode = getExactBarcodeCode(document.getElementById('assetCode').value);
             const newAsset = {
                 id: newId,
-                code: document.getElementById('assetCode').value.toUpperCase().trim(),
+                code: exactCode,
                 name: document.getElementById('assetName').value.trim(),
                 dept: document.getElementById('assetDept').value,
                 loc: document.getElementById('assetLoc').value.trim(),
@@ -1385,6 +2143,7 @@
             };
             assets.unshift(newAsset);
             persistData();
+            syncAssetToSupabase(newAsset);
             closeModal('assetModal');
             refreshAll();
             openBarcodeStickerModal(newId);
@@ -1400,6 +2159,7 @@
             if (confirm('Hapus peralatan ini dari Master Aset karena sudah tidak ada / ditarik?')) {
                 assets = assets.filter(a => a.id !== id);
                 persistData();
+                deleteAssetFromSupabase(id);
                 refreshAll();
             }
         }
@@ -1411,26 +2171,58 @@
             const totalCost = logs.reduce((sum, l) => sum + Number(l.cost || 0), 0);
             const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
 
+            const woOpen = workingOrders.filter(w => w.status !== 'Completed').length;
+            const woDone = workingOrders.filter(w => w.status === 'Completed').length;
+
+            const badgeEl = document.getElementById('navWoBadge');
+            if (badgeEl) {
+                if (woOpen > 0) {
+                    badgeEl.textContent = woOpen;
+                    badgeEl.classList.remove('hidden');
+                } else {
+                    badgeEl.classList.add('hidden');
+                }
+            }
+
             const urgentAssets = assets.filter(a => {
                 const d = getDaysDiff(a.nextPm);
                 return d !== null && d <= 3;
             });
 
             document.getElementById('kpi-total').innerText = total;
-            document.getElementById('kpi-completed').innerText = completed;
-            document.getElementById('kpi-rate').innerText = `${rate}% Completion Rate`;
+            document.getElementById('kpi-rate').innerText = `${rate}% Selesai`;
+            document.getElementById('kpi-wo-open').innerText = woOpen;
+            document.getElementById('kpi-wo-done').innerText = woDone;
             document.getElementById('kpi-pending').innerText = pending;
             document.getElementById('kpi-overdue').innerText = urgentAssets.length;
             document.getElementById('kpi-cost').innerText = formatRupiah(totalCost);
 
             const banner = document.getElementById('overdueAlertBanner');
-            if (urgentAssets.length > 0 || pending > 0) {
+            if (urgentAssets.length > 0 || pending > 0 || woOpen > 0) {
                 banner.classList.remove('hidden');
                 document.getElementById('overdueDesc').innerText = 
-                    `Terdapat ${urgentAssets.length} peralatan masuk H-3 / melewati jatuh tempo PM dan ${pending} pekerjaan berstatus In Progress / Pending Part.`;
+                    `${urgentAssets.length} aset masuk H-3/overdue PM, ${woOpen} Working Order aktif, dan ${pending} log berstatus In Progress/Pending Part.`;
             } else {
                 banner.classList.add('hidden');
             }
+
+            const woListEl = document.getElementById('dashboardWoList');
+            woListEl.innerHTML = workingOrders.slice(0, 4).map(w => {
+                const isDone = w.status === 'Completed';
+                const pill = isDone
+                    ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">Selesai</span>`
+                    : `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">${w.status}</span>`;
+
+                return `
+                    <div class="p-3 bg-slate-50/90 hover:bg-corp-50/50 rounded-2xl border border-slate-200/70 transition flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">[${w.id}] ${w.equipment}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${w.dept} • ${w.loc}</p>
+                        </div>
+                        <div class="shrink-0">${pill}</div>
+                    </div>
+                `;
+            }).join('') || `<p class="text-xs text-slate-400 text-center py-4">Belum ada Working Order</p>`;
 
             const techMap = {};
             logs.forEach(l => {
@@ -1444,10 +2236,10 @@
             document.getElementById('techLeaderboard').innerHTML = sortedTechs.map(([name, stat]) => {
                 const pct = Math.round((stat.completed / stat.total) * 100);
                 return `
-                    <div class="p-3.5 bg-slate-50/90 hover:bg-corp-50/50 rounded-2xl border border-slate-200/70 transition">
+                    <div class="p-3 bg-slate-50/90 hover:bg-corp-50/50 rounded-2xl border border-slate-200/70 transition">
                         <div class="flex justify-between items-center text-xs mb-1.5">
                             <span class="font-bold text-slate-800">${name}</span>
-                            <span class="font-semibold text-corp-700">${stat.completed} / ${stat.total} Selesai (${pct}%)</span>
+                            <span class="font-semibold text-corp-700">${stat.completed} / ${stat.total} (${pct}%)</span>
                         </div>
                         <div class="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden">
                             <div class="bg-gradient-to-r from-corp-600 to-sky-400 h-full rounded-full" style="width: ${pct}%"></div>
@@ -1456,7 +2248,7 @@
                 `;
             }).join('');
 
-            const sortedAssets = [...assets].sort((a, b) => new Date(a.nextPm) - new Date(b.nextPm)).slice(0, 5);
+            const sortedAssets = [...assets].sort((a, b) => new Date(a.nextPm) - new Date(b.nextPm)).slice(0, 4);
             document.getElementById('upcomingPmList').innerHTML = sortedAssets.map(a => {
                 const diff = getDaysDiff(a.nextPm);
                 let badge = `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-700">H-${diff}</span>`;
@@ -1471,9 +2263,6 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${badge}
-                            <button onclick="openBarcodeStickerModal('${a.id}')" title="Print Barcode" class="p-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl">
-                                <i data-lucide="barcode" class="w-3.5 h-3.5"></i>
-                            </button>
                             <button onclick="quickLogFromAsset('${a.id}')" title="Catat PM Sekarang" class="p-1.5 bg-corp-600 hover:bg-corp-700 text-white rounded-xl">
                                 <i data-lucide="play" class="w-3.5 h-3.5"></i>
                             </button>
@@ -1483,56 +2272,66 @@
             }).join('');
 
             renderCharts();
-            lucide.createIcons();
+            refreshIconsSafe();
         }
 
         function renderCharts() {
-            const depts = [...new Set(logs.map(l => l.dept))];
-            const pmCounts = depts.map(d => logs.filter(l => l.dept === d && l.type.includes('Preventive')).length);
-            const cmCounts = depts.map(d => logs.filter(l => l.dept === d && !l.type.includes('Preventive')).length);
+            if (typeof Chart === 'undefined') return;
 
-            const ctxDept = document.getElementById('deptChart').getContext('2d');
-            if (deptChartInstance) deptChartInstance.destroy();
-            deptChartInstance = new Chart(ctxDept, {
-                type: 'bar',
-                data: {
-                    labels: depts.map(d => d.split('&')[0].trim()),
-                    datasets: [
-                        { label: 'Preventive (PM)', data: pmCounts, backgroundColor: '#0284c7', borderRadius: 8 },
-                        { label: 'Corrective / Inspection / Custom', data: cmCounts, backgroundColor: '#f59e0b', borderRadius: 8 }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
-                    scales: {
-                        x: { stacked: true, ticks: { font: { size: 10 } } },
-                        y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } }
+            const depts = [...new Set([...logs.map(l => l.dept), ...workingOrders.map(w => w.dept)])];
+            const pmCounts = depts.map(d => logs.filter(l => l.dept === d && l.type.includes('Preventive')).length);
+            const woCounts = depts.map(d => workingOrders.filter(w => w.dept === d).length);
+            const cmCounts = depts.map(d => logs.filter(l => l.dept === d && !l.type.includes('Preventive') && !l.type.includes('Working Order')).length);
+
+            const deptCanvas = document.getElementById('deptChart');
+            if (deptCanvas) {
+                const ctxDept = deptCanvas.getContext('2d');
+                if (deptChartInstance) deptChartInstance.destroy();
+                deptChartInstance = new Chart(ctxDept, {
+                    type: 'bar',
+                    data: {
+                        labels: depts.map(d => d.split('&')[0].trim()),
+                        datasets: [
+                            { label: 'Preventive (PM)', data: pmCounts, backgroundColor: '#0284c7', borderRadius: 6 },
+                            { label: 'Working Order (WO)', data: woCounts, backgroundColor: '#f59e0b', borderRadius: 6 },
+                            { label: 'Inspection / CM', data: cmCounts, backgroundColor: '#10b981', borderRadius: 6 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+                        scales: {
+                            x: { stacked: true, ticks: { font: { size: 10 } } },
+                            y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } }
+                        }
                     }
-                }
-            });
+                });
+            }
 
             const catMap = {};
             logs.forEach(l => { catMap[l.category] = (catMap[l.category] || 0) + 1; });
-            const ctxCat = document.getElementById('categoryChart').getContext('2d');
-            if (catChartInstance) catChartInstance.destroy();
-            catChartInstance = new Chart(ctxCat, {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(catMap),
-                    datasets: [{
-                        data: Object.values(catMap),
-                        backgroundColor: ['#0284c7', '#f59e0b', '#10b981', '#6366f1', '#ec4899', '#8b5cf6', '#14b8a6'],
-                        borderWidth: 2
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
-                }
-            });
+            const catCanvas = document.getElementById('categoryChart');
+            if (catCanvas) {
+                const ctxCat = catCanvas.getContext('2d');
+                if (catChartInstance) catChartInstance.destroy();
+                catChartInstance = new Chart(ctxCat, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(catMap),
+                        datasets: [{
+                            data: Object.values(catMap),
+                            backgroundColor: ['#0284c7', '#f59e0b', '#10b981', '#6366f1', '#ec4899', '#8b5cf6', '#14b8a6'],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+                    }
+                });
+            }
         }
 
         function populateDeptFilter() {
@@ -1609,7 +2408,8 @@
                 else if (l.status === 'In Progress') statusBadge = 'bg-amber-100 text-amber-700';
 
                 let typeBadge = 'bg-corp-100 text-corp-800';
-                if (l.type.toLowerCase().includes('corrective')) typeBadge = 'bg-orange-100 text-orange-800';
+                if (l.type.toLowerCase().includes('working order')) typeBadge = 'bg-amber-100 text-amber-900';
+                else if (l.type.toLowerCase().includes('corrective')) typeBadge = 'bg-orange-100 text-orange-800';
                 else if (l.type.toLowerCase().includes('daily')) typeBadge = 'bg-slate-100 text-slate-700';
 
                 return `
@@ -1658,7 +2458,7 @@
                     </tr>
                 `;
             }).join('');
-            lucide.createIcons();
+            refreshIconsSafe();
         }
 
         function renderAssets() {
@@ -1728,23 +2528,23 @@
             }).join('');
 
             filtered.forEach(a => {
-                try {
-                    JsBarcode(`#card-bc-${a.id}`, a.code, {
-                        format: "CODE128",
-                        width: 1.5,
-                        height: 34,
-                        displayValue: true,
-                        fontSize: 11,
-                        fontOptions: "bold",
-                        margin: 2
-                    });
-                } catch(e) {}
+                renderBarcodeSvg(`#card-bc-${a.id}`, a.code, {
+                    width: 1.5,
+                    height: 34,
+                    displayValue: true,
+                    fontSize: 11,
+                    margin: 2
+                });
             });
 
-            lucide.createIcons();
+            refreshIconsSafe();
         }
 
         function exportToExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert('Library Excel belum termuat. Silakan periksa koneksi internet.');
+                return;
+            }
             const rows = logs.map(l => ({
                 'ID Log': l.id,
                 'Tanggal': l.date,
@@ -1777,12 +2577,15 @@
 
         function refreshAll() {
             renderDashboard();
+            renderWorkingOrders();
             renderLogs();
             renderAssets();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            initLogoFallback();
             refreshAll();
+            loadEngineeringFromSupabase();
             showUrgentModal(false);
         });
     </script>
